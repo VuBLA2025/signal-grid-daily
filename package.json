@@ -1,0 +1,29 @@
+{
+  "name": "signal-grid-daily",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Signal Grid Daily — deterministic 5x5 circuit-routing daily puzzle game built on Reddit Devvit Web.",
+  "scripts": {
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "vite build",
+    "build:server": "node scripts/build-server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/puzzle.test.mjs tests/server.test.mjs",
+    "preview": "node scripts/local-server.mjs",
+    "dev:client": "vite",
+    "dev:devvit": "npx devvit playtest"
+  },
+  "dependencies": {
+    "@devvit/web": "0.15.6",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.10",
+    "devvit": "0.15.6",
+    "esbuild": "^0.25.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2"
+  }
+}

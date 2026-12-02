@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Signal Grid Daily — Reddit Circuit Puzzle</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+              <rect x="2" y="2" width="24" height="24" rx="6" stroke="#22D3EE" stroke-width="1.8" fill="#0E1726" />
+              <path d="M15.5 6L9.5 15H14.5L12.5 22L18.5 13H13.5L15.5 6Z" fill="#FF5722" stroke="#FDBA74" stroke-width="0.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">
+              <span>SIGNAL GRID</span>
+              <span class="badge-daily">DAILY</span>
+            </div>
+            <div class="brand-sub" id="puzzle-meta">Loading UTC daily grid...</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="countdown-pill" title="Next UTC daily puzzle">
+            <span class="dot-live"></span>
+            <span id="utc-countdown">NEXT --:--:--</span>
+          </div>
+          <button id="btn-sound" class="icon-btn" type="button" title="Toggle synth audio" aria-label="Toggle sound">
+            <span id="sound-icon">🔊</span>
+          </button>
+          <button id="btn-help" class="icon-btn" type="button" title="How to Play" aria-label="How to Play">
+            <span>?</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="board-stage" aria-label="Circuit Puzzle Board">
+          <div class="hud-strip">
+            <div class="hud-metric">
+              <span class="hud-label">MOVES</span>
+              <span class="hud-value">
+                <strong id="hud-moves">0</strong>
+                <span class="hud-sub" id="hud-par">/ PAR --</span>
+              </span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label">RELAYS</span>
+              <div class="relay-pips" id="hud-relays" aria-label="Relay status"></div>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label">TIME</span>
+              <span class="hud-value mono" id="hud-time">00:00</span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-label">STREAK</span>
+              <span class="hud-value streak-val" id="hud-streak">🔥 0d</span>
+            </div>
+          </div>
+
+          <div class="pcb-chassis" id="pcb-chassis">
+            <div class="pcb-coords-top" aria-hidden="true">
+              <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span>
+            </div>
+            <div class="pcb-body">
+              <div class="pcb-coords-left" aria-hidden="true">
+                <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+              </div>
+              <div id="grid-board" class="grid-board" role="grid" aria-label="5 by 5 circuit grid"></div>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <button id="btn-undo" class="ctrl-btn" type="button" disabled>
+              <span>↶</span> Undo
+            </button>
+            <button id="btn-reset" class="ctrl-btn" type="button" disabled>
+              <span>↺</span> Reset
+            </button>
+            <button id="btn-hint" class="ctrl-btn ctrl-btn-accent" type="button">
+              <span>✦</span> Pulse Hint
+            </button>
+            <button id="btn-open-share" class="ctrl-btn ctrl-btn-win hidden" type="button">
+              <span>⚡</span> Share Score
+            </button>
+          </div>
+        </section>
+
+        <aside class="side-panel">
+          <section class="panel-card mission-card" id="mission-card">
+            <div class="panel-head">
+              <h2>CIRCUIT STATUS</h2>
+              <span id="status-chip" class="status-chip status-standby">ROUTING</span>
+            </div>
+            <p class="mission-copy">
+              Tap any rotatable trace to spin it <strong>90° CW</strong>. Route live power from
+              <span class="tag-src">SRC</span> through every <span class="tag-rly">RELAY</span> into
+              <span class="tag-core">CORE</span>.
+            </p>
+            <div class="power-meter">
+              <div class="power-meter-labels">
+                <span>SIGNAL INTEGRITY</span>
+                <span id="power-pct" class="mono">0%</span>
+              </div>
+              <div class="power-bar-track">
+                <div id="power-bar-fill" class="power-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="legend-row">
+              <span class="legend-item"><i class="swatch sw-src"></i>Source</span>
+              <span class="legend-item"><i class="swatch sw-rly"></i>Relay</span>
+              <span class="legend-item"><i class="swatch sw-core"></i>Core</span>
+              <span class="legend-item"><i class="swatch sw-blk"></i>Heatsink</span>
+            </div>
+          </section>
+
+          <section class="panel-card leaderboard-card">
+            <div class="panel-head">
+              <h2 id="lb-title">TODAY'S LEADERBOARD</h2>
+              <span id="lb-solvers" class="muted-meta">0 solved</span>
+            </div>
+            <div id="leaderboard-list" class="leaderboard-list">
+              <div class="lb-empty">Be the first engineer to lock today's circuit.</div>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Victory & Share Modal -->
+    <div id="win-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <div class="modal-card win-card">
+        <div class="win-header">
+          <div>
+            <div class="win-eyebrow" id="win-rating-badge">PAR OPTIMAL</div>
+            <h2 id="win-title">CIRCUIT LOCKED</h2>
+          </div>
+          <button id="btn-close-win" class="icon-btn" type="button" aria-label="Close summary">✕</button>
+        </div>
+
+        <div class="win-stats-grid">
+          <div class="win-stat">
+            <span class="win-stat-label">MOVES</span>
+            <strong class="win-stat-val" id="win-moves">9 / 9</strong>
+          </div>
+          <div class="win-stat">
+            <span class="win-stat-label">TIME</span>
+            <strong class="win-stat-val mono" id="win-time">00:42</strong>
+          </div>
+          <div class="win-stat">
+            <span class="win-stat-label">STREAK</span>
+            <strong class="win-stat-val streak-val" id="win-streak">🔥 1d</strong>
+          </div>
+        </div>
+
+        <div class="share-preview-wrap">
+          <div class="share-preview-head">
+            <span>SPOILER-FREE REDDIT COMMENT</span>
+            <span id="copy-status" class="copy-status"></span>
+          </div>
+          <pre id="share-preview" class="share-preview"></pre>
+        </div>
+
+        <div class="win-actions">
+          <button id="btn-copy-share" class="btn-primary" type="button">
+            📋 Copy Reddit Comment
+          </button>
+          <button id="btn-post-comment" class="btn-secondary" type="button">
+            💬 Post to Thread
+          </button>
+        </div>
+        <p id="post-comment-feedback" class="post-feedback hidden"></p>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-card help-card">
+        <div class="win-header">
+          <div>
+            <div class="win-eyebrow">FIELD MANUAL</div>
+            <h2 id="help-title">HOW TO PLAY</h2>
+          </div>
+          <button id="btn-close-help" class="icon-btn" type="button" aria-label="Close instructions">✕</button>
+        </div>
+        <ol class="help-list">
+          <li><strong>Rotate traces:</strong> Click or tap any circuit tile to turn it <strong>90° clockwise</strong>.</li>
+          <li><strong>Energize every Relay:</strong> Power flows live from the orange <strong>SRC</strong> port along connected cyan traces. Every amber <strong>RLY</strong> capacitor must light up.</li>
+          <li><strong>Lock the Core:</strong> Connect live power into the <strong>CORE</strong> reactor with all Relays active to solve today's grid.</li>
+          <li><strong>Beat Par:</strong> Every Reddit player gets the exact same UTC daily puzzle. Share your spoiler-free grid in the comments!</li>
+        </ol>
+        <div class="help-shortcuts">
+          <span><kbd>Click / Tap</kbd> Rotate</span>
+          <span><kbd>Z</kbd> Undo</span>
+          <span><kbd>R</kbd> Reset</span>
+        </div>
+        <button id="btn-help-play" class="btn-primary" type="button">Back to Circuit</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
